@@ -15,7 +15,7 @@
 
 A Python camera engine marks attendance from faces, QR codes or a voice command and writes it to a CSV. Two R Shiny apps sit on top of that CSV: an admin dashboard (camera session, manual roll call, analytics, grades, audit log) and a student portal (schedule, attendance details, performance, grades). No database is involved. Everything is files on disk, which is why the whole thing runs from a folder.
 
-![Admin dashboard](screenshots/admin-04-dashboard.png)
+![Admin dashboard](screenshots/admin-04-dashboard.png?v=2)
 
 ## Contents
 
@@ -44,29 +44,29 @@ The dashboard never talks to the camera directly. Clicking **LAUNCH CAMERA** or 
 
 **Camera session.** Shows the week's log as a table. The buttons start the Python engine; they cannot show a camera feed inside the browser. Before starting anything the app checks the Python interpreter, `cv2`, `face_recognition` and the landmark model, and if one is missing it opens a dialog that names what is missing instead of failing with a traceback:
 
-![Camera session](screenshots/admin-02-camera.png)
+![Camera session](screenshots/admin-02-camera.png?v=2)
 
-![Camera blocked dialog](screenshots/admin-08-camera-blocked.png)
+![Camera blocked dialog](screenshots/admin-08-camera-blocked.png?v=2)
 
 **Manual roll call.** One card per student, with a Present switch and an "Alert Parent" link that opens WhatsApp with the parent's number filled in. Flipping a switch writes that student's row straight into `data/<course>.csv` as a manual entry with the current time, and the card's top border and the count follow it. The grid is 4 across on a wide screen and reflows down to 1 on a phone.
 
-![Manual roll call](screenshots/admin-03-manual.png)
+![Manual roll call](screenshots/admin-03-manual.png?v=2)
 
 **Class analytics.** Head-count tiles, a per-week trend, a present/absent pie, a 15-week heatmap per student, and a linear-regression view of attendance against marks.
 
-![Analytics, lower half](screenshots/admin-05-dashboard-lower.png)
+![Analytics, lower half](screenshots/admin-05-dashboard-lower.png?v=2)
 
 **Grades.** Absences, absence marks, punctuality marks and a status per student. Three absences is WARNING, four is WITHDRAWN. The red button scans the roster and emails everyone in those bands.
 
-![Grades](screenshots/admin-06-grades.png)
+![Grades](screenshots/admin-06-grades.png?v=2)
 
 **Security logs.** Every login, camera start and alert email is appended to `system_audit.log` with a timestamp and shown here.
 
-![Audit log](screenshots/admin-07-logs.png)
+![Audit log](screenshots/admin-07-logs.png?v=2)
 
 **Login.** A split-screen card labelled **Admin Login**, with a Username and a Password field and the department mark on the gradient panel.
 
-![Admin login](screenshots/admin-01-login.png)
+![Admin login](screenshots/admin-01-login.png?v=2)
 
 ## The student portal
 
@@ -74,8 +74,8 @@ The dashboard never talks to the camera directly. Clicking **LAUNCH CAMERA** or 
 
 <table>
 <tr>
-<td width="50%"><img src="screenshots/student-02-home.png" alt="Student home"></td>
-<td width="50%"><img src="screenshots/student-03-details.png" alt="Attendance details"></td>
+<td width="50%"><img src="screenshots/student-02-home.png?v=2" alt="Student home"></td>
+<td width="50%"><img src="screenshots/student-03-details.png?v=2" alt="Attendance details"></td>
 </tr>
 <tr>
 <td>Course cards, today's classes and the weekly timetable.</td>
@@ -85,8 +85,8 @@ The dashboard never talks to the camera directly. Clicking **LAUNCH CAMERA** or 
 
 <table>
 <tr>
-<td width="50%"><img src="screenshots/student-04-performance.png" alt="Performance"></td>
-<td width="50%"><img src="screenshots/student-05-grades.png" alt="Grades summary"></td>
+<td width="50%"><img src="screenshots/student-04-performance.png?v=2" alt="Performance"></td>
+<td width="50%"><img src="screenshots/student-05-grades.png?v=2" alt="Grades summary"></td>
 </tr>
 <tr>
 <td>Cumulative attendance trend and the marks breakdown.</td>
@@ -94,7 +94,7 @@ The dashboard never talks to the camera directly. Clicking **LAUNCH CAMERA** or 
 </tr>
 </table>
 
-![Student login](screenshots/student-01-login.png)
+![Student login](screenshots/student-01-login.png?v=2)
 
 ## Most important functions
 
