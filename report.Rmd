@@ -1,0 +1,42 @@
+---
+title: "Attendance Report"
+output:
+  html_document:
+    theme: default
+    toc: false
+params:
+  course: "Course"
+  week: 1
+  data: NULL
+  risk_students: NULL
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+### Course: `r params$course`, week `r params$week`
+
+Generated `r format(Sys.time(), "%Y-%m-%d %H:%M")` from the attendance dashboard.
+
+### Attendance and marks
+
+```{r attendance}
+stats <- params$data
+if (is.null(stats) || nrow(stats) == 0) {
+  cat("No attendance records for this course yet.")
+} else {
+  knitr::kable(stats, row.names = FALSE)
+}
+```
+
+### Students at risk
+
+```{r risk}
+risk <- params$risk_students
+if (is.null(risk) || nrow(risk) == 0) {
+  cat("Nobody is in the WARNING or WITHDRAWN band this week.")
+} else {
+  knitr::kable(risk, row.names = FALSE)
+}
+```

@@ -141,6 +141,41 @@ body, h1, h2, h3, h4, h5, h6, p, div, span, a { font-family: 'Poppins', sans-ser
 .user-text { color: white; text-align: center; }
 .user-name { font-weight: 700; font-size: 15px; } 
 .user-id { font-size: 11px; opacity: 0.9; }
+
+/* ---------- shared look: tokens, spacing, type scale ---------- */
+:root{
+  --ink:#1f2d3d; --muted:#64748b; --line:#e2e8f0; --bg:#f4f6f9;
+  --brand:#1f65b5; --ok:#2e9e5b; --warn:#c77c11; --bad:#c0392b;
+  --radius:10px; --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.10);
+}
+body{ color:var(--ink); font-size:15px; }
+.content-wrapper{ background:var(--bg); }
+.content-wrapper h2{ font-size:22px; font-weight:600; margin:4px 0 14px; }
+.content-wrapper h4{ font-size:17px; font-weight:600; }
+.content-wrapper p{ font-size:15px; line-height:1.55; }
+
+/* boxes and cards share one radius and one shadow */
+.box{ border-radius:var(--radius); box-shadow:var(--shadow); border-top-width:3px; }
+.box-header{ padding:12px 16px; }
+.box-header .box-title{ font-size:16px; font-weight:600; }
+.box-body{ padding:14px 16px; }
+.portal-card{ height:250px; display:flex; flex-direction:column; border-radius:var(--radius); box-shadow:var(--shadow); }
+.portal-card .card-img-container{ flex:1 1 auto; min-height:120px; }
+.portal-card .card-footer-custom{ margin-top:auto; }
+
+/* the four figures on the performance tab */
+.stat-mini-card{ background:#fff; border-left:4px solid var(--brand); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:14px 16px; min-height:78px; }
+.stat-value{ font-size:24px; font-weight:600; line-height:1.2; color:var(--ink); }
+.stat-label{ font-size:13px; color:var(--muted); margin-top:2px; }
+
+/* tables */
+.dataTables_wrapper{ font-size:14px; }
+table.dataTable thead th{ border-bottom:1px solid var(--line) !important; font-weight:600; color:var(--muted); }
+.schedule-table th{ font-size:12px; letter-spacing:.02em; text-transform:uppercase; }
+
+.login-right{ padding:48px; }
+.login-logo img{ height:44px; border-radius:8px; }
 "
 
 # --- UI ---
@@ -369,11 +404,21 @@ server <- function(input, output, session) {
   
   output$trend_plot <- renderPlotly({
     stats <- perf_course_stats(); df <- stats$history %>% mutate(Present = ifelse(Status == "Present", 1, 0)) %>% mutate(Cumulative = cumsum(Present))
-    plot_ly(df, x = ~Week, y = ~Cumulative, type = 'scatter', mode = 'lines+markers', line = list(color = '#667eea', width = 3)) %>% layout(yaxis=list(title="Total Attended"))
+    plot_ly(df, x = ~Week, y = ~Cumulative, type = 'scatter', mode = 'lines+markers',
+            line = list(color = '#667eea', width = 3)) %>%
+      layout(xaxis = list(title = "Week"), yaxis = list(title = "Classes attended"),
+             margin = list(t = 10, b = 45, l = 60, r = 15))
   })
   output$score_breakdown_plot <- renderPlotly({
     stats <- perf_course_stats(); data <- data.frame(Cat=c("Attendance","Punctuality"), Sc=c(stats$att_mark, stats$arr_mark), Mx=c(5,5))
-    plot_ly(data, x=~Cat, y=~Sc, type='bar', marker=list(color=c('#27ae60','#f39c12'))) %>% add_trace(y=~Mx, marker=list(color='rgba(200,200,200,0.3)'), showlegend=F) %>% layout(barmode='overlay')
+    plot_ly(data, x = ~Cat, y = ~Mx, type = 'bar', marker = list(color = 'rgba(200,200,200,0.35)'),
+            showlegend = F, hoverinfo = 'skip') %>%
+      add_trace(y = ~Sc, marker = list(color = c('#2e9e5b', '#c77c11')), showlegend = F,
+                text = ~sprintf('%.1f / 5', Sc), textposition = 'outside', cliponaxis = FALSE,
+                textfont = list(size = 12, color = '#334155'), hovertemplate = '%{x}: %{y:.1f} of 5<extra></extra>') %>%
+      layout(barmode = 'overlay', xaxis = list(title = ""),
+             yaxis = list(title = "Marks (out of 5)", range = c(0, 5.6)),
+             margin = list(t = 10, b = 45, l = 60, r = 15))
   })
   
   output$performance_stats_ui <- renderUI({

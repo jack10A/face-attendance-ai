@@ -42,11 +42,13 @@ The dashboard never talks to the camera directly. Clicking **LAUNCH CAMERA** or 
 
 `app.R`. Log in, pick a course and a week in the sidebar, and every tab follows that selection.
 
-**Camera session.** Shows the week's log as a table. The buttons start the Python engine; they cannot show a camera feed inside the browser.
+**Camera session.** Shows the week's log as a table. The buttons start the Python engine; they cannot show a camera feed inside the browser. Before starting anything the app checks the Python interpreter, `cv2`, `face_recognition` and the landmark model, and if one is missing it opens a dialog that names what is missing instead of failing with a traceback:
 
 ![Camera session](screenshots/admin-02-camera.png)
 
-**Manual roll call.** One card per student, with a Present switch and an "Alert Parent" link that opens WhatsApp with the parent's number filled in. (The switches do not save right now, see [limitations](#known-limitations).)
+![Camera blocked dialog](screenshots/admin-08-camera-blocked.png)
+
+**Manual roll call.** One card per student, with a Present switch and an "Alert Parent" link that opens WhatsApp with the parent's number filled in. Flipping a switch writes that student's row straight into `data/<course>.csv` as a manual entry with the current time, and the card's top border and the count follow it. The grid is 4 across on a wide screen and reflows down to 1 on a phone.
 
 ![Manual roll call](screenshots/admin-03-manual.png)
 
@@ -62,7 +64,7 @@ The dashboard never talks to the camera directly. Clicking **LAUNCH CAMERA** or 
 
 ![Audit log](screenshots/admin-07-logs.png)
 
-**Login.** Split-screen card styled after the AASTMT portal.
+**Login.** A split-screen card labelled **Admin Login**, with a Username and a Password field and the department mark on the gradient panel.
 
 ![Admin login](screenshots/admin-01-login.png)
 
@@ -118,6 +120,10 @@ The dashboard never talks to the camera directly. Clicking **LAUNCH CAMERA** or 
 | `log_action()` | Appends one timestamped line to `system_audit.log`. Every login, camera start and email goes through it, which is what the Security Logs tab displays. |
 | `load_master_data()` / `loadCameraData()` | Reactive reads of `data/<course>.csv`. The camera, manual, dashboard and grades tabs all read the same `masterData()` value, so a refresh in one place updates all of them. |
 
+### `report.Rmd` (the downloadable report)
+
+An rmarkdown document that takes the course, the week, the log and the at-risk list as parameters and prints three tables: the week's attendance, per-student totals for the term, and everyone in the WARNING or WITHDRAWN band. `app.R` calls it with `rmarkdown::render()` when **Download Report** is pressed.
+
 ### `student_app.R` (the portal)
 
 | Function | What it does |
@@ -132,7 +138,7 @@ R packages:
 ```r
 install.packages(c("shiny", "shinydashboard", "tidyverse", "DT", "shinyWidgets",
                    "blastula", "shinyjs", "plotly", "rmarkdown", "knitr",
-                   "kableExtra", "tinytex", "twilio"))
+                   "kableExtra", "twilio"))
 ```
 
 Python packages:
@@ -149,9 +155,23 @@ Two things you have to supply yourself, because they are not in the repo:
 Run the two apps from the project folder:
 
 ```r
-shiny::runApp("app.R")          # admin dashboard, default login admin / admin123
+shiny::runApp("app.R")          # admin dashboard
 shiny::runApp("student_app.R")  # student portal, log in with a student ID
 ```
+
+The admin login is read from the environment, so set it before you start rather than editing `app.R`:
+
+```bash
+export ATTENDANCE_ADMIN_USER=your_username
+export ATTENDANCE_ADMIN_PASS=your_password
+export ATTENDANCE_PYTHON=python3     # optional, the interpreter used for engine.py
+```
+
+If those are unset the app falls back to `admin` / `admin123` and shows a warning on the dashboard the whole time it is running on the default, plus a line in the audit log. Set them.
+
+The **Download Report** button renders `report.Rmd` through rmarkdown and saves an HTML report for the course and week you have selected (the weekly log, per-student totals and the at-risk list). It needs `rmarkdown`, `knitr` and `kableExtra`; it does not need LaTeX.
+
+`www/` holds the three images the login screens use (`back.jpg`, `logo.jpg`, `dr.jpg`). They are placeholders drawn for this repo, not the original artwork, so swap them for the real ones if you have them.
 
 Run the camera engine on its own, which is what the dashboard does for you:
 
@@ -176,13 +196,12 @@ cp -r demo/data data
 
 These are real, measured against this code, not guesses:
 
-- **The camera engine needs a lot to start.** OpenCV, dlib, `face_recognition`, the 68-point model file, a webcam, and photos in `students/`. On Windows it opens the camera through DirectShow. Without those, clicking LAUNCH CAMERA writes the audit line and the engine exits with an import error. There is no browser-based fallback.
-- **The login images are missing.** `www/back.jpg`, `www/logo.jpg` and `www/dr.jpg` are referenced but not in the repo, so the login panel renders as a plain gradient.
-- **Manual roll call does not save.** The card grid renders, but flipping a Present switch throws inside `update_manual_attendance` (a row is bound to a frame with different columns) and the switch snaps back.
-- **The PDF report cannot be generated.** The button needs `report.Rmd`, which is not in the repo, and a LaTeX install (`tinytex::install_tinytex()`).
-- **Admin credentials are hardcoded** as `admin` / `admin123` in `app.R`. There is no user table and no hashing. Change them before putting this anywhere reachable.
-- **The "At Risk" tile is fixed text.** It reads "Check" rather than a count of at-risk students.
+- **The camera path is checked, not proven.** The app now tells you what is missing before it tries to start the engine, but the engine itself has never run in the environment these screenshots were taken in: no webcam, and none of OpenCV, dlib, `face_recognition` or the 68-point model are installed there. So the face-recognition path, the QR path and the voice-command path are untested end to end. What has been tested is the failure path: the dialog above is the real one, from this machine.
+- **The engine still needs the full stack to work at all.** `opencv-python`, `dlib`, `face_recognition`, `SpeechRecognition`, `shape_predictor_68_face_landmarks.dat` (about 100 MB, not in the repo) and photos in `students/`, one per student named after the roster entry. On Windows it opens the camera through DirectShow. There is no browser camera feed.
+- **The admin login is one shared password, not accounts.** It is no longer written in `app.R`, but it is still a single username and password from an environment variable, compared in plain text. There is no user table, no per-instructor login and no hashing. Anyone who can read the environment can read it.
+- **The report is HTML, not PDF.** `report.Rmd` renders with `html_document`, so there is no PDF output and no LaTeX install. A PDF would mean changing the output format and installing a TeX distribution.
+- **Switching a student off deletes their row for that week** rather than writing an absence. The manual grid can add a record and remove it, but it cannot store "marked absent" as its own status. Removal happens immediately and there is no undo in the UI.
 - **Absences depend on the week you select.** `Absences = selected week - weeks present`, so a course with gaps in its log shows absences that never happened. The student portal assumes a 15-week term.
-- **The heatmap legend says "Gray: Absent"** while absent cells are drawn red.
-- **The admin login card is the student card.** It is titled "Student Portal" and asks for a Registration Number and a Pin Code, which is where the admin username and password go.
-- **The prediction chart is illustrative.** It fits a linear regression on a dozen students, so the slope means little; the axis even runs below zero.
+- **The prediction chart is illustrative.** It fits a linear regression on a dozen students, so the slope means little. The axes are labelled now and the range no longer runs below zero, but the fit is still only as good as the sample.
+- **The login images are placeholders.** `www/back.jpg`, `www/logo.jpg` and `www/dr.jpg` exist now, so the panels render as designed, but they are generated stand-ins (a gradient, a monogram, a generic avatar), not the department's real artwork.
+- **Email alerts need SMTP.** The Grades tab can email students in the WARNING and WITHDRAWN bands, but it needs `SMTP_EMAIL` and `SMTP_PASSWORD` in the environment, and invalid addresses are skipped rather than reported per student.
