@@ -16,7 +16,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-URL = "http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2"
+URL = "https://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2"
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "shape_predictor_68_face_landmarks.dat"
 ARCHIVE = ROOT / "shape_predictor_68_face_landmarks.dat.bz2"
