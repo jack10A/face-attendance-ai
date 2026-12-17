@@ -1,8 +1,8 @@
 <div align="center">
 
-# Smart Attendance
+# Face Attendance AI
 
-**Face recognition, QR codes and voice commands for classroom attendance, with an R Shiny dashboard for the instructor and a portal for students.**
+**Face recognition, QR codes and voice commands for classroom attendance, with an R Shiny dashboard for the instructor and a portal for students. The dashboard itself is branded "Smart Attendance".**
 
 ![R](https://img.shields.io/badge/R-4.5-276DC3?logo=r&logoColor=white)
 ![Shiny](https://img.shields.io/badge/Shiny-dashboard-1f65b5)
