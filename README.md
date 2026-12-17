@@ -133,24 +133,21 @@ An rmarkdown document that takes the course, the week, the log and the at-risk l
 
 ## Running it
 
-R packages:
-
-```r
-install.packages(c("shiny", "shinydashboard", "tidyverse", "DT", "shinyWidgets",
-                   "blastula", "shinyjs", "plotly", "rmarkdown", "knitr",
-                   "kableExtra", "twilio"))
-```
-
-Python packages:
+Everything both apps need is declared in the repo. From the project folder:
 
 ```bash
-pip install opencv-python face_recognition dlib pandas numpy scipy SpeechRecognition
+pip install -r requirements.txt      # Python side: engine.py and trigger.py
+Rscript install.R                    # R side: both Shiny apps
+cp .Renviron.example .Renviron       # then fill in the login, and SMTP if you want email
+python scripts/fetch_landmarks.py    # the 100 MB dlib model, not committed
 ```
+
+`requirements.txt` includes PyAudio, which is what opens the microphone for the voice path, and it notes the system packages `dlib` needs before pip can build it (CMake plus the C++ build tools on Windows, `build-essential` and `cmake` on Debian). `.Renviron.example` lists every environment variable the app reads, with a line on what each one does.
 
 Two things you have to supply yourself, because they are not in the repo:
 
-- `shape_predictor_68_face_landmarks.dat`, the dlib 68-point model (about 100 MB, download it from the dlib site). Without it `engine.py` exits immediately.
-- `students/`, one photo per student, filename = the student's name as it appears in the roster. This is the face database.
+- `shape_predictor_68_face_landmarks.dat`, the dlib 68-point model (about 100 MB). `scripts/fetch_landmarks.py` downloads it from dlib and unpacks it into the project folder. Without it `engine.py` exits immediately.
+- `students/`, one photo per student, filename = the student's name as it appears in the roster. This is the face database; `students/README.md` has the naming rule.
 
 Run the two apps from the project folder:
 
@@ -159,12 +156,12 @@ shiny::runApp("app.R")          # admin dashboard
 shiny::runApp("student_app.R")  # student portal, log in with a student ID
 ```
 
-The admin login is read from the environment, so set it before you start rather than editing `app.R`:
+The admin login comes from the environment, so set it in `.Renviron` rather than editing `app.R`:
 
-```bash
-export ATTENDANCE_ADMIN_USER=your_username
-export ATTENDANCE_ADMIN_PASS=your_password
-export ATTENDANCE_PYTHON=python3     # optional, the interpreter used for engine.py
+```
+ATTENDANCE_ADMIN_USER=your_username
+ATTENDANCE_ADMIN_PASS=your_password
+ATTENDANCE_PYTHON=python3     # optional, the interpreter used for engine.py
 ```
 
 If those are unset the app falls back to `admin` / `admin123` and shows a warning on the dashboard the whole time it is running on the default, plus a line in the audit log. Set them.
@@ -198,7 +195,7 @@ These are real, measured against this code, not guesses:
 
 - **The camera, QR and voice paths are not covered by this repo's own checks.** The author ran all three on his own machine with the full stack installed (a webcam, `opencv-python`, `dlib`, `face_recognition` and the 68-point model), and they work there. What this repository's own run and the screenshots above do not cover is any of that: they were taken in an environment with no webcam and none of those packages, so they show the dashboard, the CSV it reads and the dialog the app opens when the stack is missing. Nothing committed here re-runs a live recognition session, so the evidence in the repo is the app's failure path rather than a recording of a successful scan.
 - **The engine still needs the full stack to work at all.** `opencv-python`, `dlib`, `face_recognition`, `SpeechRecognition`, `shape_predictor_68_face_landmarks.dat` (about 100 MB, not in the repo) and photos in `students/`, one per student named after the roster entry. On Windows it opens the camera through DirectShow. There is no browser camera feed.
-- **The admin login is one shared password, not accounts.** It is no longer written in `app.R`, but it is still a single username and password from an environment variable, compared in plain text. There is no user table, no per-instructor login and no hashing. Anyone who can read the environment can read it.
+- **The admin login is one shared password, not accounts.** The fallback pair `admin` / `admin123` sits in `app.R` so a fresh checkout starts at all, and the app warns on the dashboard for as long as that default is in use. Set `ATTENDANCE_ADMIN_USER` and `ATTENDANCE_ADMIN_PASS` in `.Renviron` to replace it. Either way it is a single username and password compared in plain text: no user table, no per-instructor login, no hashing, and anyone who can read the environment can read it.
 - **The report is HTML, not PDF.** `report.Rmd` renders with `html_document`, so there is no PDF output and no LaTeX install. A PDF would mean changing the output format and installing a TeX distribution.
 - **Switching a student off deletes their row for that week** rather than writing an absence. The manual grid can add a record and remove it, but it cannot store "marked absent" as its own status. Removal happens immediately and there is no undo in the UI.
 - **Absences depend on the week you select.** `Absences = selected week - weeks present`, so a course with gaps in its log shows absences that never happened. The student portal assumes a 15-week term.

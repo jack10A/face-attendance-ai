@@ -1,0 +1,17 @@
+# Runtime files the app writes into the project folder
+data/*.csv
+data/encodings_jitter.pickle
+auth_token.txt
+voice_command.txt
+system_audit.log
+__pycache__/
+*.pyc
+
+# Local secrets: copy .Renviron.example to .Renviron
+.Renviron
+.Rhistory
+.RData
+
+# The 100 MB dlib model, fetched with scripts/fetch_landmarks.py
+shape_predictor_68_face_landmarks.dat
+shape_predictor_68_face_landmarks.dat.bz2

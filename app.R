@@ -27,8 +27,13 @@ USING_DEFAULT_ADMIN <- identical(ADMIN_USER, "admin") && identical(ADMIN_PASS, "
 MY_EMAIL_ADDR <- Sys.getenv("SMTP_EMAIL")
 MY_EMAIL_PASS <- Sys.getenv("SMTP_PASSWORD")
 
-# Interpreter used for the camera engine and the voice trigger
-PYTHON_BIN <- Sys.getenv("ATTENDANCE_PYTHON", "python")
+# Interpreter used for the camera engine and the voice trigger.
+# "python" is right on Windows; macOS and Linux almost always only have
+# "python3" on PATH, which is why the fallback follows the OS.
+PYTHON_BIN <- Sys.getenv(
+  "ATTENDANCE_PYTHON",
+  if (.Platform$OS.type == "windows") "python" else "python3"
+)
 CAMERA_MODULES <- c("cv2", "face_recognition", "dlib", "numpy", "pandas", "scipy", "speech_recognition")
 LANDMARK_FILE <- "shape_predictor_68_face_landmarks.dat"
 

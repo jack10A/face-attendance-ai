@@ -1,0 +1,19 @@
+# Python side: the camera engine (engine.py) and the voice trigger (trigger.py).
+# Install with:  pip install -r requirements.txt
+#
+# dlib and face_recognition are the hard ones. On Windows they need CMake and the
+# Visual Studio C++ build tools before pip can compile dlib. On Debian/Ubuntu:
+#   sudo apt install build-essential cmake python3-dev
+# On macOS:  brew install cmake
+dlib>=19.24
+face_recognition>=1.3.0
+opencv-python>=4.8.0
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+SpeechRecognition>=3.10
+# PyAudio is what SpeechRecognition uses to open the microphone. It is not
+# optional for the voice path: without it `sr.Microphone()` raises and both
+# trigger.py and the engine's voice listener fail. On Linux it also needs
+# portaudio19-dev installed first.
+PyAudio>=0.2.13

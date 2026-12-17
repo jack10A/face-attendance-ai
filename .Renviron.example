@@ -1,0 +1,22 @@
+# Copy this file to .Renviron in the project folder, fill in the values, and
+# restart R. R reads .Renviron at startup, so nothing here belongs in app.R.
+#
+#   cp .Renviron.example .Renviron
+#
+# .Renviron is listed in .gitignore: keep the real passwords out of git.
+
+# Admin dashboard login. If these are unset the app falls back to
+# admin / admin123 and shows a warning banner until you set them.
+ATTENDANCE_ADMIN_USER=admin
+ATTENDANCE_ADMIN_PASS=change-me
+
+# Interpreter used to start engine.py and trigger.py. On Windows that is
+# normally "python"; on macOS and Linux it is normally "python3".
+# Leave it out to let the app pick the right one for the OS.
+#ATTENDANCE_PYTHON=python3
+
+# Email alerts (the Grades tab). The app sends through Gmail SMTP on port 465,
+# so SMTP_PASSWORD has to be a Google app password, not the account password:
+# https://myaccount.google.com/apppasswords
+#SMTP_EMAIL=you@gmail.com
+#SMTP_PASSWORD=your-16-character-app-password
